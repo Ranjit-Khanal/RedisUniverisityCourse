@@ -59,6 +59,13 @@ const insertMetric = async (siteId, metricValue, metricName, timestamp) => {
   const minuteOfDay = timeUtils.getMinuteOfDay(timestamp);
 
   // START Challenge #2
+  const metricValueFormatted = formatMeasurementMinute(metricValue, minuteOfDay);
+  
+  // Use ZADD to add the metric to the sorted set with the score being the minute of the day.
+  await client.zaddAsync(metricKey, minuteOfDay, metricValueFormatted);
+
+  // Set an expiration on the key to automatically remove old metrics.
+  await client.expireAsync(metricKey, metricExpirationSeconds);
   // END Challenge #2
 };
 /* eslint-enable */
